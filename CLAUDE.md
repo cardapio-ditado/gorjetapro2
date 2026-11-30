@@ -83,6 +83,10 @@ Não duplicar aqui: cada regra tem uma fonte só.
   gerente/Cristiano usam "Pedir liberação ao Kadu" (`fn_extra_pedir_liberacao`) e ele libera ou recusa (`fn_extra_liberar`). A conta a pagar nasce só na confirmação e o
   pagamento só entra em diária confirmada (gatilhos no banco). Tabelas `extras_ponto*` (sem acesso de visitante); a página
   do link fala só com a função do servidor `extra-ponto`. Valor da tabela; mudar exige motivo.
+- **30/11/2026: ponto EM ESPERA (opção B).** A conta a pagar volta a nascer no lançamento da diária no controle, para
+  todas as diárias. Baixa do controle (módulo) e baixa do financeiro (Contas a Pagar, pelo conciliador) continuam separadas.
+  O ponto está desligado: `extras_ponto_config.inicio = 2099-12-31` no banco e `CORTE_PONTO` igual na tela
+  (`src/components/extras/PontoDiaria.tsx`). Para religar, voltar as duas datas.
 
 ### Vale Ditado (25/11/2026)
 - Venda online de vales pré-pagos em ditado.org/vale (Black Brasa 27–30/11, Vale de Natal 01–24/12). Base: `docs/PRD-vale-ditado.md`,
