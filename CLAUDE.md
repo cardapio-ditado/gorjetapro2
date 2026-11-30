@@ -83,6 +83,10 @@ Não duplicar aqui: cada regra tem uma fonte só.
   gerente/Cristiano usam "Pedir liberação ao Kadu" (`fn_extra_pedir_liberacao`) e ele libera ou recusa (`fn_extra_liberar`). A conta a pagar nasce só na confirmação e o
   pagamento só entra em diária confirmada (gatilhos no banco). Tabelas `extras_ponto*` (sem acesso de visitante); a página
   do link fala só com a função do servidor `extra-ponto`. Valor da tabela; mudar exige motivo.
+- **30/11/2026: ponto EM ESPERA (opção B).** A conta a pagar volta a nascer no lançamento da diária no controle, para
+  todas as diárias. Baixa do controle (módulo) e baixa do financeiro (Contas a Pagar, pelo conciliador) continuam separadas.
+  O ponto está desligado: `extras_ponto_config.inicio = 2099-12-31` no banco e `CORTE_PONTO` igual na tela
+  (`src/components/extras/PontoDiaria.tsx`). Para religar, voltar as duas datas.
 
 ### Vale Ditado (25/11/2026)
 - Venda online de vales pré-pagos em ditado.org/vale (Black Brasa 27–30/11, Vale de Natal 01–24/12). Base: `docs/PRD-vale-ditado.md`,
@@ -118,6 +122,16 @@ Não duplicar aqui: cada regra tem uma fonte só.
   `brasa_reservas_segredo` (o Kadu cadastra). Só reserva que mandou "criada" manda os outros avisos.
 - A aprovação que volta da Brasa (`receber-reserva-brasa`, com `source_channel: "link"` e `external_id`) confirma a
   pré-reserva existente; a etiqueta `brasa:<id>` impede o aviso "confirmada" de voltar para a Brasa.
+
+### Agente do gerente (28/11/2026, etapa 1)
+- O Gilberto (papel `gerente_noite` no agente do WhatsApp, mesmo número oficial do estoque) continua com o estoque e ganhou
+  reservas (consultar, confirmar ou recusar pré-reserva, igual ao botão de Eventos, que avisa a Brasa) e o Livro da Noite
+  (registrar ocorrência; livro fechado vira adendo). Ações `reservas` e `livro` em `agente_permissoes`; tudo por
+  `fn_agente_gerente`, que grava em nome da pessoa em `agente_gerente_log`. Escrita só depois do "confirma?". Nada de financeiro.
+- Resumo da noite às 16h (pg_cron `agente-gerente-resumo`, 20h UTC) para os papéis em `agente_config.resumo_gerente`:
+  reservas confirmadas, pré-reservas esperando resposta, eventos, extras escalados e shows (`fn_agente_gerente_resumo_texto`).
+  Fora da janela de 24 h vai o aviso `aviso_estoque` (no máximo 1 a cada 12 h) e a mensagem sai quando ele toca em "Ver".
+- Etapa 2 (extras e ponto pelo WhatsApp) e etapa 3 (vale e Clube do Whisky) ainda vão ter plano próprio.
 
 ### Andar Operacional (prioridade de pagamento)
 - Atualização diária às 6:32 (Cuiabá). Passo a passo em `scripts/operacional/README.md`.

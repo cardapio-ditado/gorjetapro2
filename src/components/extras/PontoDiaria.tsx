@@ -8,9 +8,11 @@ import { brl, num, type Diaria } from './shared';
 /**
  * Ponto do extra (Kadu, 28/11/2026), para o Portal do Gerente e a tela de Extras.
  * A partir de CORTE_PONTO a diária só vale com chegada e saída pelo link (GPS + selfie) e confirmação do gerente
- * ou do Cristiano (fn_extra_confirmar). Marcar à mão exige motivo. A conta a pagar nasce na confirmação (banco).
+ * ou do Cristiano (fn_extra_confirmar). Marcar à mão exige motivo.
+ * 30/11/2026 (Kadu, opção B): a conta a pagar nasce no lançamento da diária, e o ponto ficou EM ESPERA. Para religar,
+ * volte CORTE_PONTO e extras_ponto_config.inicio (banco) para a mesma data.
  */
-export const CORTE_PONTO = '2026-11-28';
+export const CORTE_PONTO = '2099-12-31';
 export const usaPonto = (d: Pick<Diaria, 'data_trabalho'>) => d.data_trabalho >= CORTE_PONTO;
 
 export interface Ponto {
