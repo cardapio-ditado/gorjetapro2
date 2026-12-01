@@ -76,7 +76,10 @@ export const verificarPagamento = (token: string) =>
   funcao<{ ok: boolean; pedido?: PedidoPublico }>('vale/status', { token });
 export const consultarVale = (codigo: string, cpf3: string) =>
   rpc<ValeCodigo | null>('fn_vale_consultar', { p_codigo: codigo, p_cpf3: cpf3 });
-export const carregarRegulamento = () => rpc<string | null>('fn_vale_regulamento');
+/** CPF completo + data de nascimento da compra → todos os vales que a pessoa comprou (5 erros por hora por CPF). */
+export const consultarPorCpf = (cpf: string, nascimento: string) =>
+  rpc<{ ok: boolean; motivo?: 'dados' | 'nao_achou' | 'bloqueado'; vales?: ValeCodigo[] }>('fn_vale_consultar_cpf', { p_cpf: cpf, p_nascimento: nascimento });
+export const carregarRegulamento =() => rpc<string | null>('fn_vale_regulamento');
 
 export interface RespostaPedido {
   ok: boolean; token?: string; erro?: string; slug?: string; produto?: string;

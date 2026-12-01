@@ -10,9 +10,12 @@ import { Button, Input } from '../components/ui';
  * Lê o QR do vale (ou digita o código), mostra titular, validade e saldo, e dá baixa no que o cliente
  * vai consumir. Regras conferidas no banco (fn_vale_resgatar): uso único (só naquela noite), trava do
  * happy hour nos produtos com chopp, documento com foto para bebida alcoólica, baixa dupla impossível.
+ * Baixa sempre total (Kadu, 01/12): o vale inteiro sai de uma vez (itens, brinde e crédito), nunca uma parte.
+ * Também acha o vale pelo CPF completo do cliente (fn_vale_resgate_buscar_cpf).
  */
 
 interface Saldo { id: string; descricao: string; total: number; usado: number; tem_alcool: boolean; brinde: boolean }
+interface Achado { codigo: string; produto: string; titular: string; validade: string; status: Vale['status'] }
 interface Resgate { id: string; descricao: string; quantidade: number | null; valor: number | null; taxa: number | null; quem: string | null; quando: string; comanda: string | null; desfeito: boolean }
 interface Vale {
   encontrado: boolean; id: string; codigo: string; produto: string; tipo: 'kit' | 'credito'; titular: string; validade: string;
@@ -47,6 +50,7 @@ async function criarLeitor(): Promise<Leitor> {
 const reais = (v: number | null | undefined) => (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dataBr = (iso?: string | null) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '');
 const hora = (ts?: string | null) => (ts ? new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Cuiaba' }) : '');
+const STATUS_ROT: Record<string, string> = { ativo: 'Pronto para usar', parcial: 'Aberto hoje', resgatado: 'Já usado', vencido: 'Vencido', estornado: 'Cancelado' };
 const quando = (ts: string) => new Date(ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Cuiaba' });
 
 function sinal(ok: boolean) {
@@ -66,8 +70,8 @@ export default function ValesResgate() {
   const [buscando, setBuscando] = useState(false);
   const [digitado, setDigitado] = useState('');
   const [erro, setErro] = useState('');
-  const [qtd, setQtd] = useState<Record<string, number>>({});
-  const [valor, setValor] = useState('');
+  const [cpf, setCpf] = useState('');
+  const [achados, setAchados] = useState<Achado[] | null>(null);
   const [creditoAlcool, setCreditoAlcool] = useState(false);
   const [documento, setDocumento] = useState(false);
   const [comanda, setComanda] = useState('');
@@ -76,7 +80,7 @@ export default function ValesResgate() {
 
   useEffect(() => { document.title = 'Resgate · Vale Ditado'; }, []);
 
-  const limparFormulario = () => { setQtd({}); setValor(''); setCreditoAlcool(false); setDocumento(false); setComanda(''); setErro(''); setFeito(null); };
+  const limparFormulario = () => { setCreditoAlcool(false); setDocumento(false); setComanda(''); setErro(''); setFeito(null); };
 
   const abrir = useCallback(async (texto: string) => {
     const codigo = texto.trim().replace(/^.*\//, '').toUpperCase();
@@ -140,17 +144,31 @@ export default function ValesResgate() {
     }
   };
 
+  async function buscarCpf() {
+    const d = cpf.replace(/\D/g, '');
+    if (d.length !== 11) { setErro('Digite o CPF completo (11 números).'); return; }
+    setBuscando(true); setErro(''); setNaoAchou(null); setAchados(null);
+    const { data, error } = await supabase.rpc('fn_vale_resgate_buscar_cpf', { p_cpf: d });
+    setBuscando(false);
+    if (error) { setErro(error.message); return; }
+    setAchados((data as Achado[]) ?? []);
+  }
+
   const proximo = () => {
-    setVale(null); setNaoAchou(null); limparFormulario();
+    setVale(null); setNaoAchou(null); setAchados(null); setCpf(''); limparFormulario();
     if (camera === 'ligada') { lendo.current = true; ler(); }
   };
 
-  // o que foi escolhido
-  const itensEscolhidos = vale?.saldos.filter(s => (qtd[s.id] ?? 0) > 0) ?? [];
-  const temAlcool = vale?.tipo === 'credito' ? creditoAlcool : itensEscolhidos.some(s => s.tem_alcool);
-  const valorNum = Number(valor.replace(/\./g, '').replace(',', '.')) || 0;
+  // baixa total: tudo o que falta sai de uma vez
+  const faltam = vale?.saldos.filter(s => s.total > s.usado) ?? [];
+  const saldoCredito = vale?.tipo === 'credito' ? Number(vale.saldo_credito) || 0 : 0;
+  const temAlcool = vale?.tipo === 'credito' ? creditoAlcool : faltam.some(s => s.tem_alcool);
   const bloqueado = !vale || ['resgatado', 'vencido', 'estornado'].includes(vale.status) || vale.fechado || (vale.trava_happy_hour && vale.happy_hour_agora);
-  const nadaEscolhido = vale?.tipo === 'credito' ? valorNum <= 0 : itensEscolhidos.length === 0;
+  const nadaEscolhido = faltam.length === 0 && saldoCredito <= 0;
+  const linhasBaixa = [
+    ...(saldoCredito > 0 ? [`Crédito · R$ ${reais(saldoCredito)}`] : []),
+    ...faltam.map(s => `${s.descricao} × ${s.total - s.usado}`),
+  ];
 
   async function darBaixa() {
     if (!vale || bloqueado || nadaEscolhido) return;
@@ -158,8 +176,8 @@ export default function ValesResgate() {
     setBaixando(true); setErro('');
     const { data, error } = await supabase.rpc('fn_vale_resgatar', {
       p_codigo: vale.codigo,
-      p_itens: vale.tipo === 'kit' ? itensEscolhidos.map(s => ({ saldo_id: s.id, quantidade: qtd[s.id] })) : null,
-      p_valor: vale.tipo === 'credito' ? valorNum : null,
+      p_itens: vale.tipo === 'kit' ? faltam.map(s => ({ saldo_id: s.id, quantidade: s.total - s.usado })) : null,
+      p_valor: vale.tipo === 'credito' ? saldoCredito : null,
       p_comanda: comanda || null,
       p_documento: documento,
       p_credito_alcool: creditoAlcool,
@@ -168,11 +186,8 @@ export default function ValesResgate() {
     if (error) { setErro(error.message); sinal(false); return; }
     const novo = data as Vale;
     const novas = novo.resgates.filter(r => !vale.resgates.some(a => a.id === r.id));
-    setFeito({
-      linhas: vale.tipo === 'credito' ? [`Crédito · R$ ${reais(valorNum)}`] : itensEscolhidos.map(s => `${s.descricao} × ${qtd[s.id]}`),
-      taxa: novas.reduce((t, r) => t + (Number(r.taxa) || 0), 0),
-    });
-    setVale(novo); setQtd({}); setValor(''); setDocumento(false); setCreditoAlcool(false);
+    setFeito({ linhas: linhasBaixa, taxa: novas.reduce((t, r) => t + (Number(r.taxa) || 0), 0) });
+    setVale(novo); setDocumento(false); setCreditoAlcool(false);
     sinal(true);
   }
 
@@ -190,8 +205,8 @@ export default function ValesResgate() {
     if (vale.fechado) return { tom: 'perigo', icone: XCircle, texto: `Vale já usado na noite de ${dataBr(vale.aberto_em)}. O que sobrou não vale mais (uso numa visita só).` };
     if (vale.status === 'resgatado') return { tom: 'perigo', icone: XCircle, texto: 'Este vale já foi todo usado.' };
     if (vale.trava_happy_hour && vale.happy_hour_agora) return { tom: 'atencao', icone: AlertTriangle, texto: `Produto com chopp não vale no happy hour. Libera às ${vale.happy_hour_fim}.` };
-    if (vale.aberto_em) return { tom: 'certo', icone: CheckCircle2, texto: `Vale aberto hoje às ${hora(vale.aberto_em)}. Pode lançar o resto até o fim da noite.` };
-    return { tom: 'certo', icone: CheckCircle2, texto: vale.uso_unico ? 'Vale pronto para usar. Atenção: é numa visita só. O que não for usado hoje se perde.' : 'Vale pronto para usar.' };
+    if (vale.aberto_em) return { tom: 'certo', icone: CheckCircle2, texto: `Vale aberto hoje às ${hora(vale.aberto_em)}. Dê baixa no que falta, tudo de uma vez.` };
+    return { tom: 'certo', icone: CheckCircle2, texto: 'Vale pronto para usar. A baixa é do vale inteiro, de uma vez: o que não for consumido hoje se perde.' };
   })();
 
   return (
@@ -225,7 +240,33 @@ export default function ValesResgate() {
                 onChange={e => setDigitado(e.target.value.toUpperCase())} placeholder="DIT-XXXX-XXXX" />
               <Button type="submit" variante="secundario" icone={<Keyboard size={16} />} carregando={buscando}>Buscar</Button>
             </form>
+            <form className="w-full flex gap-2 items-end" onSubmit={e => { e.preventDefault(); buscarCpf(); }}>
+              <Input className="flex-1" rotulo="Ou pelo CPF do cliente" inputMode="numeric" autoComplete="off" value={cpf}
+                onChange={e => setCpf(e.target.value.replace(/[^\d.-]/g, '').slice(0, 14))} placeholder="000.000.000-00" />
+              <Button type="submit" variante="secundario" carregando={buscando}>Buscar</Button>
+            </form>
             {naoAchou && <p className="aviso aviso-perigo m-0" role="alert">Nenhum vale com o código <strong>{naoAchou}</strong>.</p>}
+            {erro && <p className="aviso aviso-perigo m-0" role="alert">{erro}</p>}
+            {achados && achados.length === 0 && <p className="aviso aviso-atencao m-0" role="status">Nenhum vale pago com esse CPF.</p>}
+            {achados && achados.length > 0 && (
+              <section className="flex flex-col gap-2">
+                <p className="t-subsec m-0">{achados.length === 1 ? '1 vale' : `${achados.length} vales`} neste CPF</p>
+                {achados.map(a => {
+                  const usavel = a.status === 'ativo' || a.status === 'parcial';
+                  return (
+                    <button key={a.codigo} type="button" onClick={() => abrir(a.codigo)}
+                      className="flex items-center gap-3 rounded-xl p-3 text-left w-full"
+                      style={{ border: '1px solid var(--border, rgba(255,255,255,0.1))', opacity: usavel ? 1 : 0.55, minHeight: 56 }}>
+                      <span className="flex-1">
+                        <span className="t-body block" style={{ fontWeight: 700 }}>{a.produto}</span>
+                        <span className="t-caption block tabular-nums">{a.codigo} · {a.titular} · até {dataBr(a.validade)}</span>
+                      </span>
+                      <span className="t-caption" style={{ fontWeight: 700 }}>{STATUS_ROT[a.status] ?? a.status}</span>
+                    </button>
+                  );
+                })}
+              </section>
+            )}
           </>
         )}
 
@@ -256,42 +297,29 @@ export default function ValesResgate() {
               </div>
             )}
 
-            {!bloqueado && vale.tipo === 'kit' && (
+            {!bloqueado && (
               <section className="flex flex-col gap-2">
-                <p className="t-subsec m-0">O que o cliente vai consumir agora</p>
-                {vale.saldos.map(s => {
-                  const resta = s.total - s.usado;
-                  const q = qtd[s.id] ?? 0;
-                  return (
-                    <div key={s.id} className="flex items-center gap-3 rounded-xl p-3" style={{ border: '1px solid var(--border, rgba(255,255,255,0.1))', opacity: resta ? 1 : 0.45 }}>
-                      <div className="flex-1">
-                        <p className="m-0 t-body" style={{ fontWeight: 700 }}>{s.descricao}{s.tem_alcool ? ' · +18' : ''}</p>
-                        <p className="m-0 t-caption tabular-nums">{resta} de {s.total} disponível{resta === 1 ? '' : 'is'}</p>
-                      </div>
-                      {resta > 0 && (
-                        <div className="flex items-center gap-1">
-                          <Button variante="secundario" tamanho="toque" onClick={() => setQtd({ ...qtd, [s.id]: Math.max(0, q - 1) })} aria-label={`Menos ${s.descricao}`}>−</Button>
-                          <span className="tabular-nums" style={{ minWidth: 28, textAlign: 'center', fontWeight: 800, fontSize: 20 }}>{q}</span>
-                          <Button variante="secundario" tamanho="toque" disabled={q >= resta} onClick={() => setQtd({ ...qtd, [s.id]: Math.min(resta, q + 1) })} aria-label={`Mais ${s.descricao}`}>+</Button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-                <Button variante="discreto" onClick={() => setQtd(Object.fromEntries(vale.saldos.map(s => [s.id, s.total - s.usado])))}>Marcar tudo o que falta</Button>
-              </section>
-            )}
-
-            {!bloqueado && vale.tipo === 'credito' && (
-              <section className="flex flex-col gap-2">
-                <p className="t-subsec m-0 tabular-nums">Saldo: R$ {reais(vale.saldo_credito)} de R$ {reais(vale.credito_total)}</p>
-                <Input rotulo="Valor da conta a abater (R$)" inputMode="decimal" value={valor} onChange={e => setValor(e.target.value.replace(/[^\d,.]/g, ''))} placeholder="0,00" />
-                {valorNum > (vale.saldo_credito ?? 0) && <p className="aviso aviso-atencao m-0">Passou do saldo: abata R$ {reais(vale.saldo_credito)} e cobre a diferença na hora.</p>}
-                <label className="flex items-center gap-2 t-body" style={{ minHeight: 44 }}>
-                  <input type="checkbox" checked={creditoAlcool} onChange={e => setCreditoAlcool(e.target.checked)} style={{ width: 22, height: 22 }} />
-                  Tem bebida alcoólica nesta conta
-                </label>
-                {vale.uso_unico && <p className="t-caption m-0">Uso numa visita só: o que sobrar do crédito depois desta noite se perde.</p>}
+                <p className="t-subsec m-0">Sai tudo de uma vez</p>
+                {vale.tipo === 'credito' && (
+                  <p className="m-0 t-body tabular-nums rounded-xl p-3" style={{ border: '1px solid var(--border, rgba(255,255,255,0.1))', fontWeight: 700 }}>
+                    Crédito: R$ {reais(saldoCredito)}{vale.credito_total != null && saldoCredito !== Number(vale.credito_total) ? ` de R$ ${reais(vale.credito_total)}` : ''}
+                  </p>
+                )}
+                {faltam.map(s => (
+                  <div key={s.id} className="flex items-center gap-3 rounded-xl p-3" style={{ border: '1px solid var(--border, rgba(255,255,255,0.1))' }}>
+                    <p className="m-0 t-body flex-1" style={{ fontWeight: 700 }}>{s.descricao}{s.tem_alcool ? ' · +18' : ''}{s.brinde ? ' · brinde' : ''}</p>
+                    <span className="tabular-nums" style={{ fontWeight: 800, fontSize: 20 }}>× {s.total - s.usado}</span>
+                  </div>
+                ))}
+                {vale.tipo === 'credito' && (
+                  <>
+                    <p className="t-caption m-0">Abata o crédito inteiro na conta da mesa. Se a conta passar, a diferença é cobrada na hora; se ficar menor, a sobra se perde.</p>
+                    <label className="flex items-center gap-2 t-body" style={{ minHeight: 44 }}>
+                      <input type="checkbox" checked={creditoAlcool} onChange={e => setCreditoAlcool(e.target.checked)} style={{ width: 22, height: 22 }} />
+                      Tem bebida alcoólica nesta conta
+                    </label>
+                  </>
+                )}
               </section>
             )}
 
@@ -303,7 +331,7 @@ export default function ValesResgate() {
                 </label>
                 <Input rotulo="Mesa / comanda ZIG" value={comanda} onChange={e => setComanda(e.target.value)} placeholder="ex.: mesa 12" />
                 {erro && <p className="aviso aviso-perigo m-0" role="alert">{erro}</p>}
-                <Button variante="primario" tamanho="toque" carregando={baixando} disabled={nadaEscolhido} onClick={darBaixa}>Dar baixa</Button>
+                <Button variante="primario" tamanho="toque" carregando={baixando} disabled={nadaEscolhido} onClick={darBaixa}>Dar baixa em tudo</Button>
               </section>
             )}
 

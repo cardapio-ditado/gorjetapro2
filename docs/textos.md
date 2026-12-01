@@ -5,7 +5,7 @@
 **Base desta versão (fonte: `produtos.md`, 24/11):**
 - Preço "de" = preço cheio de cardápio da tabela. Chopp Brahma 300 ml = **R$ 18,50**.
 - Venda: **Black Brasa** de 27/11 (sexta) a 30/11 (segunda); depois **Vale de Natal** de 01/12 a 24/12, mesmos produtos e preços.
-- Validade de 3 meses · uso numa visita só · vale todo dia que o bar abre, inclusive no happy hour · não acumula com outras promoções · vales de consumo não pagam outras promoções · 10% sobre o valor pago, couvert à parte · até 2 por CPF.
+- Validade de 3 meses · uso numa visita só · vale todo dia que o bar abre, inclusive no happy hour · não acumula com outras promoções · vales de consumo não pagam outras promoções · 10% sobre o valor pago, couvert à parte · até 10 de cada produto por CPF.
 - Sem rodízio nesta campanha.
 
 ---
@@ -49,7 +49,7 @@ ou até acabar o lote de cada produto, o que vier primeiro.
 2.5. A página mostra quantas unidades restam de cada produto.
 
 **3. Limite por pessoa**
-3.1. Cada CPF pode comprar **até 2 unidades** `[CONFIRMAR: 2 no total ou 2 de cada produto]`.
+3.1. Cada CPF pode comprar **até 10 unidades de cada produto**.
 
 **4. Taxa de serviço e couvert**
 4.1. A taxa de serviço de 10% é opcional `[CONFIRMAR com advogado a redação]` e, quando paga, é **calculada sobre o valor pago pelo vale**, não sobre o preço de cardápio. É cobrada no resgate. Valor total da taxa por produto:
@@ -67,7 +67,7 @@ ou até acabar o lote de cada produto, o que vier primeiro.
 
 **7. Como resgatar (numa visita só)**
 7.1. Na chegada ou na hora de pedir, informe o código do vale ao garçom ou ao caixa e apresente documento oficial com foto do titular.
-7.2. O vale é usado **numa visita só**. O primeiro resgate abre o vale, e o que faltar pode ser pedido na mesma noite, até as 6h da manhã seguinte. Depois disso o vale se encerra, e o que não foi usado não fica para outro dia nem é devolvido em dinheiro:
+7.2. O vale é usado **numa visita só** e é baixado **inteiro, de uma vez**, no resgate: não existe resgate de só uma parte. O que foi resgatado pode ser servido ao longo daquela noite, até as 6h da manhã seguinte. O que não for consumido não fica para outro dia nem é devolvido em dinheiro:
 - Vales Ditado 100 e 200: o crédito é usado no consumo daquela visita; o que sobrar se perde.
 - Kits, cartelas e rodadas: os itens são servidos ao longo daquela noite. Pratos e petiscos são servidos em porção inteira.
 7.3. O que já foi usado aparece no comprovante e no link do vale.
@@ -225,7 +225,7 @@ Antes de pagar, confira:
 - Não junta com outras promoções. Os Vales Ditado 100 e 200 não pagam outras promoções.
 - Vale **numa visita só**: o que sobrar naquela noite não fica para outro dia.
 - **10% de serviço** sobre o valor pago, cobrado no resgate. **Couvert à parte**, quando houver música com couvert.
-- Até **2 por CPF**. Vale nominal: dá para colocar o nome do presenteado ou transferir depois.
+- Até **10 de cada produto por CPF**. Vale nominal: dá para colocar o nome do presenteado ou transferir depois.
 - Bebida alcoólica só para **maiores de 18**, com documento com foto na hora.
 - Mudou de ideia? **7 dias** para cancelar com devolução integral.
 - Se a casa fechar ou mudar de endereço, devolvemos o saldo em dinheiro.
@@ -259,7 +259,7 @@ Sim, mas sobre o valor que você pagou, não sobre o preço de cardápio. Couver
 Sai em nome da K M Popular Bar Ltda `[CONFIRMAR: quando é emitida]`.
 
 **Perdi o código.**
-Chama no WhatsApp com seu CPF que a gente reenvia.
+Em "Consultar meu vale", digite seu CPF e sua data de nascimento: aparecem todos os vales que você comprou, com o código. No bar, a equipe também acha pelo seu CPF.
 
 *Beba com moderação. Proibido para menores de 18 anos.*
 
@@ -372,7 +372,7 @@ Se disser não: "Tranquilo. Valeu demais pela visita!"
 > Vale Ditado: paga R$ 100, consome R$ 125.
 > E mais kits de picanha, passarinho, tábua, gin e caipirinha no link da bio.
 >
-> Lote limitado, até 2 por CPF. Regras completas no link.
+> Lote limitado, até 10 de cada produto por CPF. Regras completas no link.
 >
 > Onde há fumaça, há fogo.
 > *Beba com moderação. Proibido para menores de 18 anos.*
@@ -397,7 +397,7 @@ Se disser não: "Tranquilo. Valeu demais pela visita!"
 > Família no Ditado: picanha na chapa com cascata de queijo + 4 refrigerantes, de R$ 196 por R$ 159,90.
 > Cartelas de chopp, Kit Boteco, Kit Picanha, Rolê de Gin e outros no link da bio.
 >
-> Coloca o nome de quem vai ganhar na compra. Lote limitado, até 2 por CPF.
+> Coloca o nome de quem vai ganhar na compra. Lote limitado, até 10 de cada produto por CPF.
 >
 > Onde há fumaça, há fogo.
 > *Beba com moderação. Proibido para menores de 18 anos.*

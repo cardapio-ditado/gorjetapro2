@@ -95,9 +95,14 @@ Não duplicar aqui: cada regra tem uma fonte só.
 - Pagamento: função `vale` (rotas criar-pedido, webhook, status, estornar) com a camada `paymentProvider`; gateway **Asaas**
   (conta da CEM; recebedor "C E M DE OLIVEIRA LTDA"). Secrets `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `ASAAS_AMBIENTE` (o Kadu configura).
 - **Nota fiscal no resgate**, pela ZIG (botão VALE PRÉ-PAGO, forma "Voucher pré-pago"), em nome da K M. A venda online não emite nota.
-- **Uso numa visita só** (Kadu, 25/11): a primeira baixa abre o vale; o resto só até o fim daquela noite (6h). Sobra não volta.
-- **Validade 3 meses** (Kadu, 25/11). Limite 2 de cada produto por CPF. **Vale no happy hour** e os Vales 100/200 **pagam garrafas**
+- **Uso numa visita só** (Kadu, 25/11). **Baixa sempre total** (Kadu, 01/12): o vale inteiro sai numa baixa só (itens,
+  brinde e o crédito do Vale 100/200); `fn_vale_resgatar` recusa baixa de parte. Sobra não volta.
+- **Validade 3 meses** (Kadu, 25/11). **Vale no happy hour** e os Vales 100/200 **pagam garrafas**
   (Kadu, 25/11; trava de happy hour desligada em todos os produtos). Não junta com outras promoções.
+- **Natal (01/12):** fase `natal`, limite **10 de cada produto por CPF** (a página lê do cadastro). Os vales da Black foram
+  para 6 meses (prometido na Black); compra nova continua 3 meses (`validade_meses = 3`).
+- **Achar o vale pelo CPF (01/12):** a equipe do resgate busca pelo CPF completo (`fn_vale_resgate_buscar_cpf`); o cliente,
+  em `/vale/consultar`, por CPF completo + data de nascimento da compra (`fn_vale_consultar_cpf`, 5 erros por CPF por hora).
 - A página pública (`src/vale`) não carrega o sistema: `src/main.tsx` decide pela rota. Não citar Open de Chopp nem rodízio.
 - Visual da página (25/11): cores do Manual da Marca, como o tema claro do sistema; foto só real, enviada pelo admin.
   Para mexer no visual, use as skills do projeto `design-taste-frontend-carregador` e `web-design-guidelines`.
