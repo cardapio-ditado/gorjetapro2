@@ -90,6 +90,9 @@ export default function Home() {
 
 // ───────────────────────── S2 · barra de urgência ─────────────────────────
 
+/** Limite por CPF que a página anuncia: o que está no cadastro dos produtos (o maior, se forem diferentes). */
+const limiteCpf = (produtos: { limite_por_cpf: number }[]) => Math.max(1, ...produtos.map(p => Number(p.limite_por_cpf) || 0));
+
 function Urgencia() {
   const { vitrine } = useVale();
   const c = vitrine!.campanha;
@@ -113,7 +116,7 @@ function Urgencia() {
   return (
     <a href="#escolha" className="v-urgencia v-num">
       {texto}
-      <small className="v-so-largo"> · Lote limitado · até 2 de cada produto por CPF</small>
+      <small className="v-so-largo"> · Lote limitado · até {limiteCpf(vitrine!.produtos)} de cada produto por CPF</small>
     </a>
   );
 }
@@ -441,7 +444,7 @@ function Regras() {
         <li><span>Vale <b>numa visita só</b>: o que não for usado naquela noite não fica para outro dia.</span></li>
         <li><span><b>10% de serviço</b> sobre o valor que você pagou, não sobre o preço cheio. <b>Couvert artístico à parte</b>, nos dias de música.</span></li>
         <li><span><b>Não junta</b> com outras promoções. Os vales 100 e 200 não pagam itens de outras promoções.</span></li>
-        <li><span>Até <b>2 de cada produto por CPF</b>.</span></li>
+        <li><span>Até <b>{limiteCpf(vitrine!.produtos)} de cada produto por CPF</b>.</span></li>
         <li><span>Bebida alcoólica só para <b>maiores de 18</b>, com documento com foto na hora.</span></li>
         <li><span>Mudou de ideia? <b>7 dias</b> para cancelar, com devolução integral.</span></li>
       </ul>
@@ -462,7 +465,7 @@ function Faq() {
     ['O Vale Ditado 100 paga qualquer coisa?', 'Qualquer item do cardápio, menos o que já estiver em outra promoção.'],
     ['Paga 10%?', 'Paga, mas sobre o valor que você pagou, não sobre o preço cheio. O couvert é à parte.'],
     ['Junta com outra promoção?', 'Não. O vale já é a promoção.'],
-    ['Perdi o código. E agora?', 'Abra o link do comprovante que você salvou. Se perdeu também, chame no WhatsApp com seu CPF que a gente reenvia.'],
+    ['Perdi o código. E agora?', 'Em "Consultar meu vale", digite seu CPF e sua data de nascimento: aparecem todos os vales que você comprou, com o código. No bar, a equipe também acha pelo seu CPF.'],
     ['E a nota fiscal?', t('faq_nota')],
   ];
   return (
