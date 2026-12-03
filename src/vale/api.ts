@@ -59,7 +59,12 @@ export interface ValeCodigo {
   codigo: string; produto: string; slug: string; tipo: 'kit' | 'credito'; titular: string; validade: string;
   status: 'ativo' | 'parcial' | 'resgatado' | 'vencido' | 'estornado';
   credito_total: number | null; saldo_credito: number | null; trava_happy_hour: boolean; saldos: SaldoVale[];
+  parceria?: boolean;
 }
+
+/** Lote de vales de cortesia para um parceiro (ex.: Grupo Gazeta), aberto pelo link do lote. */
+export interface LoteParceria { parceiro: string; validade: string; criado_em: string; vales: ValeCodigo[] }
+export const carregarParceria = (token: string) => rpc<LoteParceria | null>('fn_vale_parceria_publico', { p_token: token });
 
 export interface PedidoPublico {
   status: 'pendente' | 'pago' | 'expirado' | 'cancelado' | 'estornado' | 'pago_sem_lote';

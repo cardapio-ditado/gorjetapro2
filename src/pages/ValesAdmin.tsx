@@ -12,7 +12,7 @@ import { TEXTOS_PADRAO } from '../vale/textos';
  * Tudo por funções do banco (fn_vale_admin_*); o reembolso passa pela função vale/estornar (gateway).
  */
 
-type Aba = 'painel' | 'pedidos' | 'produtos' | 'campanha' | 'acessos';
+type Aba = 'painel' | 'pedidos' | 'parcerias' | 'produtos' | 'campanha' | 'acessos';
 const reais = (v: number | null | undefined) => (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const quando = (ts?: string | null) => (ts ? new Date(ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Cuiaba' }) : '');
 /** timestamptz → valor do <input type="datetime-local"> no horário de Cuiabá */
@@ -44,11 +44,12 @@ export default function ValesAdmin() {
           <Link to="/vales/resgate"><Button variante="primario" icone={<ScanLine size={16} />}>Resgate</Button></Link>
         </div>} />
       <Segmented rotulo="Seção" valor={aba} onMudar={setAba} opcoes={[
-        { valor: 'painel', rotulo: 'Painel' }, { valor: 'pedidos', rotulo: 'Pedidos' },
+        { valor: 'painel', rotulo: 'Painel' }, { valor: 'pedidos', rotulo: 'Pedidos' }, { valor: 'parcerias', rotulo: 'Parcerias' },
         { valor: 'produtos', rotulo: 'Produtos' }, { valor: 'campanha', rotulo: 'Campanha' }, { valor: 'acessos', rotulo: 'Acessos' },
       ]} />
       {aba === 'painel' && <Painel />}
       {aba === 'pedidos' && <Pedidos />}
+      {aba === 'parcerias' && <Parcerias />}
       {aba === 'produtos' && <Produtos />}
       {aba === 'campanha' && <Campanha />}
       {aba === 'acessos' && <Acessos />}
@@ -193,6 +194,97 @@ function Acessos() {
           </table>
         </SectionCard>
       </>}
+    </div>
+  );
+}
+
+// ───────────────────────── Parcerias (vales de cortesia, ex.: Grupo Gazeta) ─────────────────────────
+
+interface LoteParceria {
+  id: string; parceiro: string; quantidade: number; validade: string; token: string; criado_em: string; criado_por: string | null;
+  vales: { codigo: string; credito: number; status: string; usado_em: string | null; usado_por: string | null; comanda: string | null }[];
+}
+const STATUS_VALE: Record<string, { rotulo: string; v: 'success' | 'warning' | 'danger' | 'neutral' | 'info' }> = {
+  ativo: { rotulo: 'Sem uso', v: 'info' }, parcial: { rotulo: 'Em uso', v: 'warning' }, resgatado: { rotulo: 'Usado', v: 'success' },
+  vencido: { rotulo: 'Vencido', v: 'neutral' }, estornado: { rotulo: 'Cancelado', v: 'neutral' },
+};
+
+/**
+ * Gera os vales de cortesia de um parceiro (4 de R$ 150 por semana para o Grupo Gazeta) e acompanha o uso.
+ * Cada lote tem um link (/vale/p/<token>) com os vales e o botão de baixar a imagem de cada um.
+ * Não entra em receita nem no financeiro; a baixa é na tela de resgate, como qualquer vale.
+ */
+function Parcerias() {
+  const [d, setD] = useState<{ parcerias: { id: string; nome: string; credito: number }[]; lotes: LoteParceria[] } | null>(null);
+  const [erro, setErro] = useState('');
+  const [parceria, setParceria] = useState('');
+  const [qtd, setQtd] = useState('4');
+  const [dias, setDias] = useState('30');
+  const [gerando, setGerando] = useState(false);
+  const [copiado, setCopiado] = useState('');
+
+  const carregar = useCallback(async () => {
+    const { data, error } = await supabase.rpc('fn_vale_parceria_lista');
+    if (error) { setErro(error.message); return; }
+    setD(data);
+    setParceria(p => p || data?.parcerias?.[0]?.id || '');
+  }, []);
+  useEffect(() => { carregar(); }, [carregar]);
+
+  const link = (token: string) => `${window.location.origin}/vale/p/${token}`;
+  const gerar = async () => {
+    const nome = d?.parcerias.find(p => p.id === parceria)?.nome ?? 'parceria';
+    if (!window.confirm(`Gerar ${qtd} vale(s) "${nome}" válidos por ${dias} dias?`)) return;
+    setGerando(true); setErro('');
+    const { error } = await supabase.rpc('fn_vale_parceria_gerar', { p_produto: parceria, p_quantidade: Number(qtd), p_validade_dias: Number(dias) });
+    setGerando(false);
+    if (error) setErro(error.message); else carregar();
+  };
+  const copiar = async (l: LoteParceria) => {
+    try { await navigator.clipboard.writeText(link(l.token)); setCopiado(l.id); window.setTimeout(() => setCopiado(''), 2000); } catch { /* sem área de transferência */ }
+  };
+  const textoWhats = (l: LoteParceria) =>
+    `Olá! Seguem os ${l.quantidade} vales Ditado de R$ ${reais(l.vales[0]?.credito)} desta semana, válidos até ${l.validade.split('-').reverse().join('/')}. ` +
+    `Em cada um tem o botão para baixar a imagem e mandar para quem ganhou: ${link(l.token)}`;
+
+  if (!d) return erro ? <p className="aviso aviso-perigo">{erro}</p> : <p className="t-body">Carregando…</p>;
+  return (
+    <div className="flex flex-col gap-4">
+      <SectionCard title="Gerar vales" descricao="Cortesia: não entra em receita nem no financeiro. A baixa é no resgate, como qualquer vale (de uma vez, numa visita só).">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          <Select rotulo="Parceria" value={parceria} onChange={e => setParceria(e.target.value)}>
+            {d.parcerias.map(p => <option key={p.id} value={p.id}>{p.nome} · R$ {reais(p.credito)}</option>)}
+          </Select>
+          <Input rotulo="Quantidade" type="number" min={1} max={20} value={qtd} onChange={e => setQtd(e.target.value)} />
+          <Input rotulo="Validade (dias)" type="number" min={1} max={180} value={dias} onChange={e => setDias(e.target.value)} />
+          <Button variante="primario" icone={<Plus size={16} />} carregando={gerando} disabled={!parceria} onClick={gerar}>Gerar vales</Button>
+        </div>
+        {erro && <p className="aviso aviso-perigo mt-3 mb-0">{erro}</p>}
+      </SectionCard>
+
+      {d.lotes.length === 0 && <p className="t-body m-0">Nenhum vale de parceria gerado ainda.</p>}
+      {d.lotes.map(l => {
+        const usados = l.vales.filter(v => v.status === 'resgatado' || v.status === 'parcial').length;
+        return (
+          <SectionCard key={l.id} title={`${l.parceiro} · ${quando(l.criado_em)}`}
+            descricao={`${l.quantidade} vale(s) · válidos até ${l.validade.split('-').reverse().join('/')} · ${usados} usado(s)${l.criado_por ? ` · gerado por ${l.criado_por}` : ''}`}>
+            <div className="flex flex-col gap-2">
+              {l.vales.map(v => (
+                <div key={v.codigo} className="flex flex-wrap items-center gap-2 t-body">
+                  <span className="tabular-nums" style={{ fontFamily: 'DM Mono, monospace' }}>{v.codigo}</span>
+                  <Badge variant={STATUS_VALE[v.status]?.v ?? 'neutral'}>{STATUS_VALE[v.status]?.rotulo ?? v.status}</Badge>
+                  {v.usado_em && <span className="t-caption">{quando(v.usado_em)} · {v.usado_por}{v.comanda ? ` · ${v.comanda}` : ''}</span>}
+                </div>
+              ))}
+              <div className="flex flex-wrap gap-2 mt-2">
+                <a href={link(l.token)} target="_blank" rel="noopener noreferrer"><Button variante="secundario" icone={<ExternalLink size={16} />}>Abrir os vales</Button></a>
+                <Button variante="secundario" onClick={() => copiar(l)}>{copiado === l.id ? 'Link copiado ✓' : 'Copiar link'}</Button>
+                <a href={`https://wa.me/?text=${encodeURIComponent(textoWhats(l))}`} target="_blank" rel="noopener noreferrer"><Button variante="primario">Mandar no WhatsApp</Button></a>
+              </div>
+            </div>
+          </SectionCard>
+        );
+      })}
     </div>
   );
 }
