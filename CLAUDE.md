@@ -104,7 +104,7 @@ Não duplicar aqui: cada regra tem uma fonte só.
 - **Achar o vale pelo CPF (01/12):** a equipe do resgate busca pelo CPF completo (`fn_vale_resgate_buscar_cpf`); o cliente,
   em `/vale/consultar`, por CPF completo + data de nascimento da compra (`fn_vale_consultar_cpf`, 5 erros por CPF por hora).
 - **Vale de parceria (03/12):** Grupo Gazeta (rádio), 4 vales de **R$ 150 de crédito por semana**, cortesia, 30 dias, qualquer
-  dia e hora, sem nome do ganhador ("Ouvinte Grupo Gazeta"), lançado na ZIG como vale. O gerente gera o lote em `/vales`, aba
+  dia e hora, sem nome do ganhador ("Ouvinte Grupo Gazeta"), lançado na ZIG como vale, **sem os 10%** (só os R$ 150; Kadu, 03/12). O gerente gera o lote em `/vales`, aba
   **Parcerias** (`fn_vale_parceria_gerar`), e manda o link `/vale/p/<token>` (cada vale com botão de baixar a imagem). Baixa
   igual aos outros (total, numa visita só). Produto `parceria-gazeta` (categoria `parceria`, fora da vitrine e do painel de
   vendas); códigos sem pedido (`vale_codigos.lote_id` → `vale_parcerias_lotes`). Não entra em receita nem no financeiro.
