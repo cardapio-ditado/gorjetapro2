@@ -19,7 +19,7 @@ interface Achado { codigo: string; produto: string; titular: string; validade: s
 interface Resgate { id: string; descricao: string; quantidade: number | null; valor: number | null; taxa: number | null; quem: string | null; quando: string; comanda: string | null; desfeito: boolean }
 interface Vale {
   encontrado: boolean; id: string; codigo: string; produto: string; tipo: 'kit' | 'credito'; titular: string; validade: string;
-  status: 'ativo' | 'parcial' | 'resgatado' | 'vencido' | 'estornado'; preco_pago: number;
+  status: 'ativo' | 'parcial' | 'resgatado' | 'vencido' | 'estornado'; preco_pago: number; parceria?: boolean;
   credito_total: number | null; saldo_credito: number | null; trava_happy_hour: boolean; happy_hour_agora: boolean; happy_hour_fim: string;
   uso_unico: boolean; aberto_em: string | null; fechado: boolean; saldos: Saldo[]; resgates: Resgate[];
 }
@@ -279,8 +279,10 @@ export default function ValesResgate() {
                   <p className="m-0 t-body tabular-nums" style={{ fontFamily: 'DM Mono, monospace' }}>{vale.codigo}</p>
                 </div>
               </div>
-              <p className="m-0 t-body">Titular: <strong>{vale.titular}</strong> · Válido até <strong>{dataBr(vale.validade)}</strong></p>
-              <p className="m-0 t-body" style={{ opacity: 0.75 }}>Confira o documento com foto: o nome tem que bater com o titular.</p>
+              <p className="m-0 t-body">{vale.parceria ? 'Cortesia' : 'Titular'}: <strong>{vale.titular}</strong> · Válido até <strong>{dataBr(vale.validade)}</strong></p>
+              <p className="m-0 t-body" style={{ opacity: 0.75 }}>{vale.parceria
+                ? 'Vale de parceria, sem nome: vale para quem trouxer o código. Com bebida alcoólica, confira o documento com foto (maior de 18).'
+                : 'Confira o documento com foto: o nome tem que bater com o titular.'}</p>
             </section>
 
             {aviso && (
@@ -327,7 +329,7 @@ export default function ValesResgate() {
               <section className="flex flex-col gap-2">
                 <label className="flex items-center gap-2 t-body rounded-xl p-3" style={{ minHeight: 52, border: `2px solid ${temAlcool && !documento ? '#f59e0b' : 'var(--border, rgba(255,255,255,0.1))'}` }}>
                   <input type="checkbox" checked={documento} onChange={e => setDocumento(e.target.checked)} style={{ width: 24, height: 24 }} />
-                  <span>Conferi o documento com foto do titular{temAlcool ? ' (obrigatório: tem bebida alcoólica)' : ''}</span>
+                  <span>Conferi o documento com foto {vale.parceria ? '(maior de 18)' : 'do titular'}{temAlcool ? ' (obrigatório: tem bebida alcoólica)' : ''}</span>
                 </label>
                 <Input rotulo="Mesa / comanda ZIG" value={comanda} onChange={e => setComanda(e.target.value)} placeholder="ex.: mesa 12" />
                 {erro && <p className="aviso aviso-perigo m-0" role="alert">{erro}</p>}

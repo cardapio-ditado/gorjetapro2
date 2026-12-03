@@ -18,7 +18,7 @@ export const PIXEL_ID = '1074066107036036';
 type Fbq = ((...args: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue: unknown[]; loaded?: boolean; version?: string; push?: unknown };
 declare global { interface Window { fbq?: Fbq; _fbq?: Fbq } }
 
-const privada = (caminho: string) => /^\/vale\/c\//.test(caminho);
+const privada = (caminho: string) => /^\/vale\/(c|p)\//.test(caminho);
 
 /** Código base da Meta (o mesmo do Gerenciador de Eventos), sem o PageView: quem manda é a rota. */
 export function iniciarPixel() {

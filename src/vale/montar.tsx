@@ -7,6 +7,7 @@ import Home from './Home';
 import Checkout from './Checkout';
 import Comprovante from './Comprovante';
 import { Consultar, NaoAchou, Regulamento } from './Paginas';
+import Parceria from './Parceria';
 import './vale.css';
 
 /**
@@ -38,6 +39,7 @@ export function montar() {
             <Route path="/vale/checkout" element={<Checkout />} />
             <Route path="/vale/c/:token" element={<Comprovante />} />
             <Route path="/vale/consultar" element={<Consultar />} />
+            <Route path="/vale/p/:token" element={<Parceria />} />
             <Route path="/vale/regulamento" element={<Regulamento />} />
             <Route path="*" element={<NaoAchou />} />
           </Routes>

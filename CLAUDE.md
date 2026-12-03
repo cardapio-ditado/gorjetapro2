@@ -103,6 +103,11 @@ Não duplicar aqui: cada regra tem uma fonte só.
   para 6 meses (prometido na Black); compra nova continua 3 meses (`validade_meses = 3`).
 - **Achar o vale pelo CPF (01/12):** a equipe do resgate busca pelo CPF completo (`fn_vale_resgate_buscar_cpf`); o cliente,
   em `/vale/consultar`, por CPF completo + data de nascimento da compra (`fn_vale_consultar_cpf`, 5 erros por CPF por hora).
+- **Vale de parceria (03/12):** Grupo Gazeta (rádio), 4 vales de **R$ 150 de crédito por semana**, cortesia, 30 dias, qualquer
+  dia e hora, sem nome do ganhador ("Ouvinte Grupo Gazeta"), lançado na ZIG como vale. O gerente gera o lote em `/vales`, aba
+  **Parcerias** (`fn_vale_parceria_gerar`), e manda o link `/vale/p/<token>` (cada vale com botão de baixar a imagem). Baixa
+  igual aos outros (total, numa visita só). Produto `parceria-gazeta` (categoria `parceria`, fora da vitrine e do painel de
+  vendas); códigos sem pedido (`vale_codigos.lote_id` → `vale_parcerias_lotes`). Não entra em receita nem no financeiro.
 - A página pública (`src/vale`) não carrega o sistema: `src/main.tsx` decide pela rota. Não citar Open de Chopp nem rodízio.
 - Visual da página (25/11): cores do Manual da Marca, como o tema claro do sistema; foto só real, enviada pelo admin.
   Para mexer no visual, use as skills do projeto `design-taste-frontend-carregador` e `web-design-guidelines`.
