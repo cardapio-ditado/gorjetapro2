@@ -136,7 +136,11 @@ Não duplicar aqui: cada regra tem uma fonte só.
 - Resumo da noite às 16h (pg_cron `agente-gerente-resumo`, 20h UTC) para os papéis em `agente_config.resumo_gerente`:
   reservas confirmadas, pré-reservas esperando resposta, eventos, extras escalados e shows (`fn_agente_gerente_resumo_texto`).
   Fora da janela de 24 h vai o aviso `aviso_estoque` (no máximo 1 a cada 12 h) e a mensagem sai quando ele toca em "Ver".
-- Etapa 2 (extras e ponto pelo WhatsApp) e etapa 3 (vale e Clube do Whisky) ainda vão ter plano próprio.
+- **03/12/2026, etapa 3 (vale):** Gilberto, gerente geral e dono (ação `vales`) consultam Vale Ditado pela foto, código ou
+  CPF completo e dão a **baixa total** pelo WhatsApp: o robô mostra o que sai, pergunta do documento quando tem álcool e só
+  baixa depois do "confirma?". Tudo por `fn_agente_vale` (só service_role), que usa as mesmas regras da tela
+  (`fn_vale_resgatar_exec`), grava em nome da pessoa "(WhatsApp)" e registra em `agente_gerente_log`. Nada de financeiro.
+- Etapa 2 (extras e ponto pelo WhatsApp) e o Clube do Whisky ainda vão ter plano próprio.
 
 ### Andar Operacional (prioridade de pagamento)
 - Atualização diária às 6:32 (Cuiabá). Passo a passo em `scripts/operacional/README.md`.

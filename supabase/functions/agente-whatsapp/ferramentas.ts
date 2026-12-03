@@ -469,6 +469,35 @@ const DEFINICOES: Definicao[] = [
       required: ["setor", "tipo", "gravidade", "texto"],
     },
   },
+
+  // Vale Ditado (etapa 3, 03/12/2026): consultar e dar baixa total, com as travas da tela de resgate.
+  {
+    name: "ler_vale",
+    acoes: ["vales"],
+    description: "Consulta um Vale Ditado pelo código (DIT-XXXX-XXXX, da foto ou digitado) ou lista os vales de um cliente pelo CPF completo. Devolve o produto, o titular (nome curto), a validade, a situação, o que sai na baixa (sai_na_baixa; no Vale 100/200, credito_a_abater), se tem bebida alcoólica e se pode dar baixa (pode_baixar e motivo).",
+    input_schema: {
+      type: "object",
+      properties: {
+        codigo: { type: "string", description: "Código do vale, como está no vale ou na foto." },
+        cpf: { type: "string", description: "CPF completo do cliente (11 números), só quando não houver código." },
+      },
+    },
+  },
+  {
+    name: "baixar_vale",
+    acoes: ["vales"],
+    description: "Dá baixa no vale inteiro de uma vez (todos os itens, o brinde e, no Vale 100/200, o crédito todo), em nome de quem está falando. Só chame depois do sim da pessoa na mensagem mais recente, para este código. Com bebida alcoólica, só com o documento com foto do titular conferido.",
+    input_schema: {
+      type: "object",
+      properties: {
+        codigo: { type: "string" },
+        documento_conferido: { type: "boolean", description: "true se a pessoa disse que conferiu o documento com foto do titular." },
+        alcool_na_conta: { type: "boolean", description: "Só no Vale 100/200: true se a conta tem bebida alcoólica." },
+        comanda: { type: "string", description: "Mesa ou comanda da ZIG, se a pessoa disser." },
+      },
+      required: ["codigo"],
+    },
+  },
 ];
 
 export function ferramentasPara(p: Pessoa): Anthropic.Tool[] {
@@ -760,6 +789,20 @@ export async function executarFerramenta(
 
     case "registrar_ocorrencia":
       return rpc(db, "fn_agente_gerente", { p_pessoa: pessoa.id, p_op: "registrar_ocorrencia", p_args: entrada });
+
+    case "ler_vale":
+      return rpc(db, "fn_agente_vale", {
+        p_pessoa: pessoa.id, p_op: "ler", p_args: { codigo: entrada.codigo ?? null, cpf: entrada.cpf ?? null },
+      });
+
+    case "baixar_vale":
+      return rpc(db, "fn_agente_vale", {
+        p_pessoa: pessoa.id, p_op: "baixar",
+        p_args: {
+          codigo: entrada.codigo, documento_conferido: entrada.documento_conferido === true,
+          alcool_na_conta: entrada.alcool_na_conta === true, comanda: entrada.comanda ?? null,
+        },
+      });
 
     case "responder_pre_reserva": {
       const r = await rpc(db, "fn_agente_gerente", {
