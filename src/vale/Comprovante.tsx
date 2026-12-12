@@ -250,7 +250,7 @@ function Pago({ pedido, token }: { pedido: PedidoPublico; token: string }) {
           ))}
         </div>
         <button type="button" className="v-btn" onClick={baixar} disabled={baixando}>{baixando ? 'Gerando imagem…' : 'Baixar imagem'}</button>
-        <a className="v-btn" href="https://www.ditado.org/reserva">Reservar mesa</a>
+        <a className="v-btn" href="/reserva">Reservar mesa</a>
         <div className="v-card">
           <h2 className="v-h3" style={{ marginTop: 0 }}>Como usar</h2>
           <ul className="v-regras" style={{ margin: 0 }}>

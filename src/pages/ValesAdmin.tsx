@@ -38,7 +38,7 @@ export default function ValesAdmin() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader title="Vale Ditado" subtitle="Venda online de vales pré-pagos (ditado.org/vale)"
+      <PageHeader title="Vale Ditado" subtitle="Venda online de vales pré-pagos (página /vale)"
         actions={<div className="flex gap-2">
           <a href="/vale" target="_blank" rel="noopener noreferrer"><Button variante="secundario" icone={<ExternalLink size={16} />}>Ver a página</Button></a>
           <Link to="/vales/resgate"><Button variante="primario" icone={<ScanLine size={16} />}>Resgate</Button></Link>

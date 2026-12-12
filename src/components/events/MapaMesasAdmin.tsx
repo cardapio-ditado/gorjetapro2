@@ -135,7 +135,7 @@ export default function MapaMesasAdmin() {
 
   const isMesaDisponivel = (mesa: Mesa) => !mesasReservadasIds.has(mesa.id);
 
-  const linkPublico = `https://www.ditado.org/mapademesas`;
+  const linkPublico = `${window.location.origin}/mapademesas`;
 
   const copiarLink = async () => {
     await navigator.clipboard.writeText(linkPublico);
