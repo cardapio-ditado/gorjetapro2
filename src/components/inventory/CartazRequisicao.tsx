@@ -15,8 +15,8 @@ export default function CartazRequisicao() {
   const setor = SETORES[setorParam] ? setorParam : null;
 
   const linkRequisicao = setor
-    ? `https://www.ditado.org/pedido/${setor}`
-    : 'https://www.ditado.org/requisicao-estoque';
+    ? `${window.location.origin}/pedido/${setor}`
+    : `${window.location.origin}/requisicao-estoque`;
 
   const titulo = setor ? SETORES[setor].titulo : 'Requisição de Material';
   const subtitulo = setor

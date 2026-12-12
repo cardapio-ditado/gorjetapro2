@@ -140,7 +140,7 @@ export function RodapeLegal() {
         <Link to="/vale/regulamento">Regulamento</Link>
         <Link to="/vale/regulamento#privacidade">Privacidade</Link>
         <Link to="/vale/consultar">Consultar meu vale</Link>
-        <a href="https://www.ditado.org/reserva">Reservar mesa</a>
+        <a href="/reserva">Reservar mesa</a>
       </nav>
       <p className="v-legal">Beba com moderação. Proibido para menores de 18 anos.</p>
     </footer>

@@ -42,7 +42,7 @@ export default function Home() {
         <p className="v-apoio">Quem comprou usa até a data do vale. Já tem o seu?</p>
         <div className="v-pilha" style={{ marginTop: 24 }}>
           <Link to="/vale/consultar" className="v-cta">Consultar meu vale</Link>
-          <a href="https://www.ditado.org/reserva" className="v-btn">Reservar mesa</a>
+          <a href="/reserva" className="v-btn">Reservar mesa</a>
         </div>
         <RodapeLegal />
       </div>
@@ -328,7 +328,7 @@ function TudoEsgotado() {
     <section id="escolha" className="v-col v-secao v-centro">
       <h2 className="v-h2">Acabou o lote.</h2>
       <p className="v-apoio">Obrigado a quem garantiu o seu. A brasa continua acesa: a gente se vê no bar.</p>
-      <a href="https://www.ditado.org/reserva" className="v-cta">Reservar mesa</a>
+      <a href="/reserva" className="v-cta">Reservar mesa</a>
     </section>
   );
 }
