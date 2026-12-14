@@ -10,7 +10,7 @@ Stack:
 
 * Frontend: React + TypeScript + Vite + TailwindCSS, construído no Bolt.new
 * Backend: Supabase (Postgres) — project ref `nzdiojmrukdxavrdazot`
-* Domínio de produção: `www.ditado.org`
+* Domínio de produção: `app.ditadopopular.com.br` (Vercel, projeto `ditado-sistema`, desde 12/12/2026; o ditado.org do Bolt caiu)
 * Repositório: GitHub `cardapio-ditado/gorjetapro2`
 * Edge functions em Deno; agendamentos via `pg_cron` + `pg_net`
 * IA embarcada: OpenAI `gpt-4o-mini` nas edge functions `analisar-*` e `processar-diario-bordo`

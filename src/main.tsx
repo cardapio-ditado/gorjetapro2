@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { aplicarTema, lerTema } from './lib/tema';
 
-// A página pública do Vale Ditado (ditado.org/vale) carrega só o que ela usa: nem o sistema, nem o
+// A página pública do Vale Ditado (/vale, em app.ditadopopular.com.br) carrega só o que ela usa: nem o sistema, nem o
 // login, nem o CSS do sistema. Abre rápido no 4G. /vales (resgate e admin) continua no sistema.
 if (/^\/vale(\/|$)/.test(window.location.pathname)) {
   import('./vale/montar').then((m) => m.montar());

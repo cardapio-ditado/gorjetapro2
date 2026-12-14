@@ -53,7 +53,7 @@ export async function enviarCompraMeta(db: any, pedidoId: string): Promise<void>
       event_time: Math.floor(new Date(p.pago_em ?? Date.now()).getTime() / 1000),
       event_id: `vale-${p.id}`,
       action_source: "website",
-      event_source_url: "https://www.ditado.org/vale",
+      event_source_url: "https://app.ditadopopular.com.br/vale",
       user_data: ud,
       custom_data: {
         value: Number(Number(p.valor_total).toFixed(2)), currency: "BRL", content_type: "product",

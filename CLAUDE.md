@@ -4,7 +4,7 @@ Regras permanentes para qualquer agente que trabalhe neste repositório. A parte
 (arquitetura, regras do estoque, bugs já corrigidos) está em `CONTEXTO-PROJETO.md`: leia antes de mexer.
 
 - Sistema do bar Ditado Popular, Cuiabá-MT (UTC-4). Dono: Kadu.
-- Supabase: projeto `nzdiojmrukdxavrdazot`. Produção publica a branch `main`.
+- Supabase: projeto `nzdiojmrukdxavrdazot`. Produção: Vercel, projeto `ditado-sistema` (app.ditadopopular.com.br e ditado-sistema.vercel.app); cada atualização da `main` publica sozinha. Desde 12/12/2026 o Bolt e o domínio ditado.org não são mais usados (o registro caiu).
 - Responda sempre em **português**, direto e sem jargão.
 
 ## Como trabalhar com o Kadu

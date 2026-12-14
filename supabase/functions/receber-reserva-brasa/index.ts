@@ -20,7 +20,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
  * pediu, e quem recebe escolhe a mesa daquela área na hora — que é a decisão
  * que uma pessoa toma melhor que um algoritmo, olhando o salão.
  *
- * PRÉ-RESERVA DO LINK (23/11/2026). A pré-reserva feita em ditado.org/reserva vai
+ * PRÉ-RESERVA DO LINK (23/11/2026). A pré-reserva feita em app.ditadopopular.com.br/reserva vai
  * para a Brasa (fila reservas_brasa_envios) e volta aqui aprovada, com
  * `source_channel: "link"` e `external_id` = id da pré-reserva. Nesse caso a
  * pré-reserva existente é ATUALIZADA (confirmada) em vez de virar outra linha.

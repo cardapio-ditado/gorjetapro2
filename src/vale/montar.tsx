@@ -11,7 +11,7 @@ import Parceria from './Parceria';
 import './vale.css';
 
 /**
- * Entrada da página pública do Vale Ditado (ditado.org/vale). Carregada por src/main.tsx só nessa rota,
+ * Entrada da página pública do Vale Ditado (/vale, em app.ditadopopular.com.br). Carregada por src/main.tsx só nessa rota,
  * sem o sistema, o login e o CSS do sistema: a página precisa abrir rápido no 4G.
  */
 export function montar() {
