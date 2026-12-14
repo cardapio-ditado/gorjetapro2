@@ -3,7 +3,7 @@ import { CORS, json, provedor } from "./pagamento.ts";
 
 
 /**
- * Vale Ditado: cria o pedido da página pública (ditado.org/vale).
+ * Vale Ditado: cria o pedido da página pública (/vale, em app.ditadopopular.com.br).
  *
  * 1. fn_vale_reservar valida tudo de novo no servidor (CPF, idade, álcool, limite por CPF, lote) e reserva o lote
  *    por 30 minutos, numa transação com o produto travado. Nada do preço vem do navegador.

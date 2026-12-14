@@ -56,7 +56,7 @@ export interface PaymentProvider {
   lerWebhook(req: Request, corpo: string): Promise<{ valido: boolean; eventoId: string; idAviso: string | null; tipo: string }>;
 }
 
-const SITE = Deno.env.get("VALE_SITE_URL") ?? "https://www.ditado.org";
+const SITE = Deno.env.get("VALE_SITE_URL") ?? "https://app.ditadopopular.com.br";
 const WEBHOOK = `${Deno.env.get("SUPABASE_URL")}/functions/v1/vale/webhook`;
 
 // ───────────────────────────── Mercado Pago ─────────────────────────────

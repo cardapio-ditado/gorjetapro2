@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, CalendarDays, MessageCircle } from 'lucide-react';
 
 /**
- * Pré-reserva pelo link do cliente (ditado.org/reserva).
+ * Pré-reserva pelo link do cliente (app.ditadopopular.com.br/reserva).
  * O pedido entra nas reservas normais como "pré-reserva" e só vale depois que a
  * equipe confirma pelo WhatsApp (tela de Eventos). O cliente só envia: quem
  * valida e grava é a função fn_reserva_publica, no banco.

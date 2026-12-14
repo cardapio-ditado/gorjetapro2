@@ -3,7 +3,7 @@ import { CalendarDays, ChevronRight, Globe, Instagram, MapPin, MessageCircle, Ti
 import { registrar } from '../vale/contador';
 
 /**
- * Links da bio do Instagram (ditado.org/links), no lugar do Linktree (Kadu, 19/11/2026).
+ * Links da bio do Instagram (app.ditadopopular.com.br/links), no lugar do Linktree (Kadu, 19/11/2026).
  * Página pública, sem login, no Manual da Marca Ditado Brasa & Bar (v1.2, nov/2026):
  * - base off-white #F5EFE6; protagonistas terracota #B65B43 e verde musgo #46513A;
  *   texto carvão #1A1A1A; o vermelho fica só na logo (arquivo em /marca).

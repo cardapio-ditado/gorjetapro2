@@ -127,7 +127,7 @@ const Events: React.FC = () => {
   const [eventosFechados, setEventosFechados]     = useState<EventoFechado[]>([]);
   const [reservasEspeciais, setReservasEspeciais] = useState<ReservaEspecial[]>([]);
   const [reservasNormais, setReservasNormais]     = useState<ReservaNormal[]>([]);
-  // Pré-reservas do link (ditado.org/reserva) ainda sem resposta, de hoje em diante, em qualquer mês.
+  // Pré-reservas do link (/reserva) ainda sem resposta, de hoje em diante, em qualquer mês.
   const [preReservas, setPreReservas]             = useState<ReservaNormal[]>([]);
 
   // Filtros
